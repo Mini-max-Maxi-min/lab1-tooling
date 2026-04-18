@@ -2,44 +2,32 @@ package main
 
 import (
 	"fmt"
-	"log"
 
-	// Увага: переконайтеся, що шлях збігається з назвою вашого модуля в go.mod
-	"github.com/Mini-max-Maxi-min/lab1-tooling/internal"
+	"github.com/spf13/viper"
+	"go.uber.org/zap"
 )
 
 func main() {
-	fmt.Println("=== Лабораторна робота №1: Налаштування інструментарію Go ===")
-	fmt.Println("Розробник: Mini-max-Maxi-min")
-	fmt.Println("------------------------------------------------------------")
 
-	// 1. Приклад роботи з функцією IsEven
-	number := 42
-	if internal.IsEven(number) {
-		fmt.Printf("Число %d є парним\n", number)
-	} else {
-		fmt.Printf("Число %d є непарним\n", number)
+	logger, _ := zap.NewDevelopment()
+	defer logger.Sync()
+
+	viper.SetConfigName("config")
+	viper.SetConfigType("yaml")
+	viper.AddConfigPath(".")
+	if err := viper.ReadInConfig(); err != nil {
+		logger.Fatal("Не вдалося прочитати файл конфігурації", zap.Error(err))
 	}
 
-	// 2. Приклад роботи з SafeDivide (з правильною обробкою помилки)
-	// Тепер лінтер (errcheck) буде задоволений, бо ми перевіряємо 'err'
-	a, b := 10.0, 0.0
-	result, err := internal.SafeDivide(a, b)
-	if err != nil {
-		// Виводимо повідомлення про помилку, якщо дільник — нуль
-		fmt.Printf("Помилка при діленні %.2f на %.2f: %v\n", a, b, err)
-	} else {
-		fmt.Printf("Результат ділення %.2f на %.2f = %.2f\n", a, b, result)
-	}
+	name := viper.GetString("app_name")
+	port := viper.GetInt("server.port")
+	env := viper.GetString("environment")
 
-	// 3. Ще один виклик для перевірки успішного результату
-	resOk, errOk := internal.SafeDivide(10, 2)
-	if errOk != nil {
-		log.Printf("Непередбачувана помилка: %v", errOk)
-	} else {
-		fmt.Printf("Успішне ділення: 10 / 2 = %.2f\n", resOk)
-	}
+	logger.Info("Конфігурацію завантажено успішно",
+		zap.String("app", name),
+		zap.Int("port", port),
+		zap.String("env", env),
+	)
 
-	fmt.Println("------------------------------------------------------------")
-	fmt.Println("Програма завершила роботу успішно.")
+	fmt.Printf("\n--- Сервіс %s запущено на порту %d [%s] ---\n", name, port, env)
 }

@@ -4,3 +4,4 @@ environment: "development"
 server:
   port: 8080
   timeout: 30
+  app_name: "Image Processor"

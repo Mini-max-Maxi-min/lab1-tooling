@@ -1,0 +1,7 @@
+app_name: "TransportResilienceSystem"
+version: "2.0.0"
+environment: "development"
+server:
+  port: 8080
+  timeout: 30
+  app_name: "Image Processor"

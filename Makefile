@@ -1,21 +1,21 @@
  BINARY_NAME=bin/app.exe
 
- all: fmt lint test build
+all: fmt lint test build
 
- fmt:
+fmt:
 	go fmt ./...
 
- lint:
+lint:
 	golangci-lint run
 
- test:
+test:
 	go test -v -race ./...
 
- build:
+build:
 	go build -o $(BINARY_NAME) ./cmd/app/main.go
 
- run: build
+run: build
 	./$(BINARY_NAME)
 
- clean:
+clean:
 	rm -rf bin/
